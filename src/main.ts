@@ -73,9 +73,27 @@ function creerCarte(produit: Produit): HTMLElement {
   return carte;
 }
 
-function afficherCatalogue(): void {
-  zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
+function produitsAffiches(): Produit[] {
+  const texte = champRecherche.value.trim().toLowerCase();
+
+  return catalogue.filter((produit) =>
+    (filtreCategorie.value === "toutes" || produit.categorie === filtreCategorie.value) &&
+    produit.nom.toLowerCase().includes(texte)
+  );
 }
+
+function afficherCatalogue(): void {
+  const produits = produitsAffiches();
+
+  if (produits.length === 0) {
+    zoneCatalogue.textContent = "Aucun produit ne correspond à votre recherche.";
+    return;
+  }
+  zoneCatalogue.replaceChildren(...produits.map(creerCarte));
+}
+
+champRecherche.addEventListener("input", afficherCatalogue);
+filtreCategorie.addEventListener("change", afficherCatalogue);
 
 console.log("La boutique démarre");
 afficherCatalogue();
