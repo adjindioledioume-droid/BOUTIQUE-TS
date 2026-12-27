@@ -3,7 +3,7 @@ import { catalogue } from "./catalogue";
 import type { Produit } from "./types.ts";
 import { formatPrix } from "./outils";
 import type { LignePanier } from "./types.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans } from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans, changerQuantite } from "./panier.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -26,7 +26,23 @@ let panier: LignePanier[] = [];
 
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const li = document.createElement("li");
-  li.textContent = `${ligne.quantite} x ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `;
+
+  const moins = document.createElement("button");
+  moins.type = "button";
+  moins.textContent = "-";
+  moins.addEventListener("click", () => {
+  panier = changerQuantite(panier, ligne.produit.id, -1);
+  afficherPanier();
+  });
+
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.textContent = "+";
+  plus.disabled = ligne.quantite >= ligne.produit.stock;
+  plus.addEventListener("click", () => {
+  panier = changerQuantite(panier, ligne.produit.id, 1);
+  afficherPanier();
+  });
 
   const retirer = document.createElement("button");
   retirer.type = "button";
@@ -36,7 +52,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherPanier();
   });
 
-  li.append(retirer);
+  li.append(moins, ` ${ligne.quantite} `, plus, ` ${ligne.produit.nom} : ${formatPrix(ligne.produit.prix * ligne.quantite)} `, retirer);
   return li;
 }
 
