@@ -95,6 +95,5 @@ function afficherCatalogue(): void {
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 
-console.log("La boutique démarre");
 afficherCatalogue();
 afficherPanier();
