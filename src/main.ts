@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue";
 import type { Produit } from "./types.ts";
-import { formatPrix, trierProduits, estTri } from "./outils";
+import { formatPrix, trierProduits, estTri, panierVersTexte, texteVersPanier } from "./outils";
 import type { Tri } from "./types.ts";
 import type { LignePanier } from "./types.ts";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles, resumeCommande, codeValide, quantiteDans, changerQuantite } from "./panier.ts";
@@ -23,7 +23,7 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const panierVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider");
 
-let panier: LignePanier[] = [];
+let panier: LignePanier[] = texteVersPanier(localStorage.getItem("boutique-panier"), catalogue);
 
 let codePromo = "";
 const formPromo = trouver<HTMLFormElement>("#form-promo");
@@ -80,6 +80,7 @@ function afficherPanier(): void {
   panierVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
   afficherCatalogue();
+  localStorage.setItem("boutique-panier", panierVersTexte(panier));
 }
 
 function creerCarte(produit: Produit): HTMLElement {
