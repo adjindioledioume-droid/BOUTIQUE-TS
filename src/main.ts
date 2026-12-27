@@ -3,7 +3,7 @@ import { catalogue } from "./catalogue";
 import type { Produit } from "./types.ts";
 import { formatPrix } from "./outils";
 import type { LignePanier } from "./types.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans } from "./panier.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -46,6 +46,7 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
   panierVide.hidden = panier.length > 0;
   boutonVider.disabled = panier.length === 0;
+  afficherCatalogue();
 }
 
 function creerCarte(produit: Produit): HTMLElement {
@@ -63,17 +64,30 @@ function creerCarte(produit: Produit): HTMLElement {
   bouton.type = "button";
   bouton.textContent = "Ajouter au panier";
 
+  const reste = produit.stock - quantiteDans(panier, produit.id);
+  const info = document.createElement("p");
+
   if (produit.stock === 0) {
+    info.textContent = "Rupture de stock";
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
-  }
+  } else if (reste === 0) {
+    info.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
+  } else if (reste <= 3) {
+    info.textContent = `Plus que ${reste} disponible(s)`;
+  } else {
+    info.textContent = `En stock : ${reste}`;
+   }
+  
   
     bouton.addEventListener("click", () => {
         panier = ajouterAuPanier(panier, produit);
         afficherPanier();
      });
 
-  carte.append(titre, prix, bouton);
+  carte.append(titre, prix, bouton, info);
   return carte;
 }
 
@@ -99,11 +113,11 @@ function afficherCatalogue(): void {
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 
-afficherCatalogue();
-afficherPanier();
 boutonVider.addEventListener("click", () => {
   if (confirm("Vider le panier ?")) {
     panier = [];
     afficherPanier();
   }
 });
+afficherCatalogue();
+afficherPanier();
